@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registration Poster</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/js/poster.js"></script>
+</head>
+<body>
+<main class="wrap narrow">
+  <div id="loading" class="card center muted"><span class="spinner"></span> Loading…</div>
+  <article id="poster" class="card ticket" hidden>
+    <div class="ticket-head">
+      <div class="kicker">Register now</div>
+      <h1 id="title" style="font-size:1.7rem"></h1>
+    </div>
+    <div class="ticket-body">
+      <div id="facts" style="display:inline-block;text-align:left;margin-bottom:16px"></div>
+      <div><img id="qr" class="qr" style="width:min(320px,80vw);height:auto;aspect-ratio:1" alt="QR code of the registration link"></div>
+      <p style="font-size:1.1rem;margin:14px 0 4px"><b>Scan to register</b></p>
+      <p class="mono small muted" id="link" style="white-space:normal;word-break:break-all"></p>
+      <div class="row no-print" style="justify-content:center;margin-top:16px">
+        <button id="print" class="btn" type="button">Print poster</button>
+        <a id="download" class="btn ghost" download="registration-qr.png">Download QR</a>
+      </div>
+    </div>
+  </article>
+</main>
+</body>
+</html>

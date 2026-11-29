@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "event-registration",
+  "main": "src/index.js",
+  "compatibility_date": "2025-10-01",
+
+  // Pages in /public are served directly by Cloudflare (free, unlimited, cached).
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+
+  // SQL database. It is created for you automatically on the first deploy.
+  // The app then creates its own tables the first time it runs.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "event-registration-db","database_id": "b770dd8e-fb23-449b-8602-ba341fa6e0a6" }
+  ],
+
+  "observability": { "enabled": true }
+}

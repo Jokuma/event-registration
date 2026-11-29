@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizer Dashboard</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f4e79">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <a class="brand" href="/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>Organizer</a>
+  <nav><a href="/" target="_blank" rel="noopener">View site</a><a href="#" id="logout" hidden>Log out</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div id="loading" class="card narrow center muted" style="margin:0 auto"><span class="spinner"></span> Loading…</div>
+
+  <!-- first visit: set up the site -->
+  <form id="setup" class="card narrow" style="margin:0 auto" hidden>
+    <h1>Set up your event site</h1>
+    <p class="muted">This takes about a minute. You can change everything later.</p>
+    <div id="setupError" class="note bad" role="alert" hidden></div>
+
+    <h2 style="margin-top:22px">1. Choose an admin password</h2>
+    <p class="muted small" style="margin:0">You'll use it to open this dashboard. At least 8 characters.</p>
+    <label for="s_pass">Password</label>
+    <input id="s_pass" type="password" autocomplete="new-password" required minlength="8">
+    <label for="s_pass2">Type it again</label>
+    <input id="s_pass2" type="password" autocomplete="new-password" required minlength="8">
+
+    <h2 style="margin-top:26px">2. Your event</h2>
+    <label for="s_title">Event name</label>
+    <input id="s_title" required maxlength="120" placeholder="Tech Seminar 2026">
+    <label for="s_when">Date and time</label>
+    <input id="s_when" type="datetime-local" required>
+    <label for="s_venue">Venue</label>
+    <input id="s_venue" required maxlength="160" placeholder="Main Hall, Room 101">
+    <div class="grid">
+      <div><label for="s_cap">Capacity <span class="muted">(optional)</span></label><input id="s_cap" type="number" min="1" placeholder="No limit"></div>
+      <div><label for="s_org">Organizer name <span class="muted">(optional)</span></label><input id="s_org" maxlength="80" placeholder="Your club or company"></div>
+    </div>
+    <button class="btn block">Create my event site</button>
+  </form>
+
+  <!-- log in -->
+  <form id="login" class="card narrow" style="margin:0 auto" hidden>
+    <h1>Organizer login</h1>
+    <div id="loginError" class="note bad" role="alert" hidden></div>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="btn block">Log in</button>
+  </form>
+
+  <!-- dashboard -->
+  <section id="dash" hidden>
+    <div id="todo" class="card todo row between" hidden>
+      <div><b>Next step: connect your email.</b><div class="muted small">Until then, attendees see their QR ticket on screen but don't get it by email.</div></div>
+      <a class="btn sm" href="#emailCard">Connect email</a>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="align-items:flex-start">
+        <div>
+          <h1 id="dTitle" style="margin-bottom:4px"></h1>
+          <div id="dFacts" class="muted"></div>
+        </div>
+        <span id="dOpen" class="pill"></span>
+      </div>
+      <div class="stats" style="margin-top:16px">
+        <div class="stat"><b id="nReg">0</b><span>Registered</span></div>
+        <div class="stat"><b id="nIn">0</b><span>Checked in</span></div>
+        <div class="stat"><b id="nMail">0</b><span>Emails sent</span></div>
+        <div class="stat"><b id="nLeft">–</b><span>Slots left</span></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn ghost sm" id="edit" type="button">Edit details</button>
+        <button class="btn ghost sm" id="toggle" type="button"></button>
+        <button class="btn ghost sm" id="csv" type="button">Export CSV</button>
+        <button class="btn ghost sm" id="sendUnsent" type="button" hidden></button>
+        <button class="btn ghost sm" id="refresh" type="button">Refresh</button>
+      </div>
+
+      <form id="editForm" hidden style="border-top:1px solid var(--line);margin-top:18px;padding-top:4px">
+        <div class="grid">
+          <div><label for="e_title">Event name</label><input id="e_title" name="title" required maxlength="120"></div>
+          <div><label for="e_when">Date and time</label><input id="e_when" name="starts_at" type="datetime-local" required></div>
+          <div><label for="e_venue">Venue</label><input id="e_venue" name="venue" required maxlength="160"></div>
+          <div><label for="e_cap">Capacity <span class="muted">(optional)</span></label><input id="e_cap" name="capacity" type="number" min="1" placeholder="No limit"></div>
+          <div><label for="e_org">Organizer name <span class="muted">(optional)</span></label><input id="e_org" name="organizer" maxlength="80"></div>
+          <div><label for="e_accent">Theme color</label><input id="e_accent" name="accent" type="color"></div>
+        </div>
+        <label for="e_desc">Short description <span class="muted">(optional)</span></label>
+        <input id="e_desc" name="description" maxlength="500" placeholder="What is this event about?">
+        <div class="row" style="margin-top:16px"><button class="btn">Save changes</button><button class="btn ghost" id="editCancel" type="button">Cancel</button></div>
+      </form>
+    </div>
+
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px">
+      <div class="card" style="margin:0">
+        <h2>1. Invite people</h2>
+        <p class="muted small">Share this link. Attendees register and get a QR ticket.</p>
+        <div class="linkbox"><code id="dLink"></code><button class="btn ghost sm" id="copy" type="button">Copy</button></div>
+        <div class="row" style="margin-top:12px">
+          <a class="btn ghost sm" href="/" target="_blank" rel="noopener">Open form</a>
+          <a class="btn ghost sm" href="/poster" target="_blank" rel="noopener">QR poster</a>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0">
+        <h2>2. Check people in</h2>
+        <div id="scanOff">
+          <p class="muted small">Turn on the scanner link, then send it to your door staff. They open it and scan. No password to type.</p>
+          <button class="btn sm" id="scanOn" type="button">Turn on scanner link</button>
+        </div>
+        <div id="scanOnBox" hidden>
+          <p class="muted small">Send this link only to your door staff. Anyone who has it can check people in.</p>
+          <div class="linkbox"><code id="scanLink"></code><button class="btn ghost sm" id="scanCopy" type="button">Copy</button></div>
+          <div class="row" style="margin-top:12px">
+            <a class="btn sm" id="scanOpen" target="_blank" rel="noopener">Open scanner</a>
+            <button class="btn ghost sm" id="scanNew" type="button">New link</button>
+            <button class="btn danger sm" id="scanStop" type="button">Turn off</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- email -->
+    <div class="card" id="emailCard">
+      <h2>Ticket emails</h2>
+      <div id="mailOn" hidden>
+        <p style="margin:0"><span class="done-mark">Connected.</span> Tickets are sent from <b id="mailUser"></b>.</p>
+        <p id="mailEnvNote" class="muted small" hidden>This is set through Cloudflare secrets, so it can only be changed there.</p>
+        <div class="row" style="margin-top:12px">
+          <button class="btn ghost sm" id="mailTest" type="button">Send a test email</button>
+          <button class="btn danger sm" id="mailOff" type="button">Disconnect</button>
+        </div>
+      </div>
+      <form id="mailForm" hidden>
+        <p class="muted" style="margin:0">Connect a Gmail account and every attendee gets their QR ticket by email. It's free for about 500 emails a day.</p>
+        <ol class="steps">
+          <li><span>Open <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">your Google Account's Security page</a> and turn on <b>2-Step Verification</b>.</span></li>
+          <li><span>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">App passwords</a>, type any name, and click <b>Create</b>.</span></li>
+          <li><span>Copy the 16-letter password Google shows and paste it below.</span></li>
+        </ol>
+        <div id="mailError" class="note bad" role="alert" hidden></div>
+        <div class="grid">
+          <div><label for="m_user">Gmail address</label><input id="m_user" type="email" autocomplete="off" required placeholder="you@gmail.com"></div>
+          <div><label for="m_pass">App password</label><input id="m_pass" type="password" autocomplete="off" required placeholder="abcd efgh ijkl mnop"></div>
+        </div>
+        <details style="margin-top:12px"><summary class="small muted" style="cursor:pointer">Not using Gmail? Other email provider</summary>
+          <div class="grid">
+            <div><label for="m_host">SMTP server</label><input id="m_host" placeholder="smtp.example.com"></div>
+            <div><label for="m_port">Port</label><input id="m_port" type="number" placeholder="587"></div>
+            <div><label for="m_from">Send from <span class="muted">(if different)</span></label><input id="m_from" type="email" placeholder="tickets@example.com"></div>
+          </div>
+          <p class="muted small">For other providers, "Gmail address" above is your SMTP username.</p>
+        </details>
+        <button class="btn" style="margin-top:16px" id="mailSave">Connect and send a test</button>
+        <p class="muted small" style="margin:10px 0 0">The app password is saved in your own Cloudflare database. It is never shown again or sent anywhere else.</p>
+      </form>
+    </div>
+
+    <!-- attendees -->
+    <div class="card">
+      <div class="row between">
+        <input id="q" type="search" placeholder="Search name, email, ticket ID, organization" style="flex:1;min-width:220px" aria-label="Search attendees">
+        <div class="chips" id="filters">
+          <button class="chip" data-f="all" aria-pressed="true" type="button">All</button>
+          <button class="chip" data-f="in" aria-pressed="false" type="button">Checked in</button>
+          <button class="chip" data-f="out" aria-pressed="false" type="button">Not yet</button>
+          <button class="chip" data-f="mail" aria-pressed="false" type="button">Email problems</button>
+        </div>
+        <button class="btn sm" id="addBtn" type="button">Add attendee</button>
+      </div>
+
+      <form id="addForm" hidden style="border:1px solid var(--line);border-radius:12px;padding:4px 16px 16px;margin-top:14px">
+        <div class="grid">
+          <div><label for="a_name">Full name</label><input id="a_name" name="full_name" required maxlength="120"></div>
+          <div><label for="a_email">Email address</label><input id="a_email" name="email" type="email" required maxlength="200"></div>
+          <div><label for="a_org">Organization</label><input id="a_org" name="organization" required maxlength="150"></div>
+          <div><label for="a_contact">Contact number</label><input id="a_contact" name="contact_no" type="tel" required maxlength="20"></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <label class="check"><input type="checkbox" id="a_in" checked> Check in now</label>
+          <label class="check"><input type="checkbox" id="a_mail" checked> Email the ticket</label>
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn sm">Add</button><button class="btn ghost sm" id="addCancel" type="button">Cancel</button></div>
+      </form>
+
+      <p id="count" class="small muted" style="margin:12px 0"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ticket</th><th>Name</th><th>Contact</th><th>Organization</th><th>Email</th><th>Check-in</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- rarely used -->
+    <details class="card">
+      <summary>Change password</summary>
+      <form id="passForm" class="narrow">
+        <label for="p_cur">Current password</label><input id="p_cur" type="password" autocomplete="current-password" required>
+        <label for="p_new">New password</label><input id="p_new" type="password" autocomplete="new-password" required minlength="8">
+        <button class="btn sm" style="margin-top:14px">Change password</button>
+      </form>
+    </details>
+
+    <details class="card">
+      <summary>Start a new event</summary>
+      <p class="muted" style="margin-top:0">Reuse this site for your next event. This <b>deletes every attendee</b> of the current event and turns the scanner link off. Your attendee list is downloaded as a CSV first.</p>
+      <form id="newForm">
+        <div class="grid">
+          <div><label for="n_title">New event name</label><input id="n_title" required maxlength="120"></div>
+          <div><label for="n_when">Date and time</label><input id="n_when" type="datetime-local" required></div>
+          <div><label for="n_venue">Venue</label><input id="n_venue" required maxlength="160"></div>
+          <div><label for="n_cap">Capacity <span class="muted">(optional)</span></label><input id="n_cap" type="number" min="1" placeholder="No limit"></div>
+        </div>
+        <label for="n_confirm">Type DELETE to confirm</label>
+        <input id="n_confirm" required autocomplete="off" style="max-width:220px" placeholder="DELETE">
+        <div><button class="btn danger" style="margin-top:14px">Download list and start new event</button></div>
+      </form>
+    </details>
+  </section>
+</main>
+</body>
+</html>

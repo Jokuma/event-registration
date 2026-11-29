@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Registration</title>
+<meta name="description" content="Register for the event and get your QR code ticket by email.">
+<meta name="theme-color" content="#1f4e79">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/js/register.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg><span id="brandName">Event Registration</span></a>
+</div></header>
+
+<main class="wrap narrow">
+  <div id="loading" class="card center muted"><span class="spinner"></span> Loading…</div>
+
+  <!-- shown until the organizer finishes setup -->
+  <section id="notReady" class="card center" hidden>
+    <h1>Almost ready</h1>
+    <p class="muted">This event site has not been set up yet.</p>
+    <a class="btn" href="/admin">Set it up</a>
+  </section>
+
+  <section id="formView" class="card" hidden>
+    <h1 id="evTitle"></h1>
+    <p id="evDesc" class="muted" hidden></p>
+    <div id="evFacts"></div>
+    <div id="closed" class="note bad" hidden></div>
+
+    <form id="form" novalidate>
+      <div id="formError" class="note bad" role="alert" hidden></div>
+
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" autocomplete="name" required maxlength="120">
+      <div class="field-error" data-for="full_name"></div>
+
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200">
+      <div class="field-error" data-for="email"></div>
+
+      <label for="organization">Organization</label>
+      <input id="organization" name="organization" autocomplete="organization" required maxlength="150" placeholder="School, company, or group">
+      <div class="field-error" data-for="organization"></div>
+
+      <label for="contact_no">Contact number</label>
+      <input id="contact_no" name="contact_no" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20">
+      <div class="field-error" data-for="contact_no"></div>
+
+      <!-- trap for spam bots: people never see or fill this -->
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <button class="btn block" id="submit">Register</button>
+      <p class="muted small center" style="margin:12px 0 0">You'll get a QR code ticket to show at the entrance.</p>
+    </form>
+  </section>
+
+  <p class="footer"><a href="/admin">Organizer login</a></p>
+</main>
+</body>
+</html>

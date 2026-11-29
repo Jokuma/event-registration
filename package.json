@@ -1,0 +1,19 @@
+{
+  "name": "event-registration",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/api.test.mjs"
+  },
+  "dependencies": {
+    "uqr": "^0.1.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.45.0"
+  },
+  "description": "Free event registration with QR code tickets, email delivery and a check-in scanner. Runs on Cloudflare Workers + D1.",
+  "license": "MIT"
+}

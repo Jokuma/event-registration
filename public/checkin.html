@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check-in Scanner</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f4e79">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/js/checkin.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <span class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>Check-in</span>
+</div></header>
+
+<main class="wrap narrow">
+  <div id="loading" class="card center muted"><span class="spinner"></span> Opening scanner…</div>
+
+  <!-- no link, or the link was turned off -->
+  <div id="blocked" class="card center" hidden>
+    <h1>Scanner link needed</h1>
+    <p id="blockedMsg" class="muted">Ask the event organizer for the scanner link, then open it on this device.</p>
+    <p class="small muted">Organizers: open the <a href="/admin">dashboard</a> and turn on the scanner link.</p>
+  </div>
+
+  <section id="scanner" hidden>
+    <div class="card" style="padding:14px">
+      <h2 id="evTitle" style="margin-bottom:2px"></h2>
+      <div id="evWhen" class="muted small"></div>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><b id="sIn">–</b><span>Checked in</span></div>
+        <div class="stat"><b id="sReg">–</b><span>Registered</span></div>
+        <div class="stat"><b id="sLeft">–</b><span>Not yet in</span></div>
+      </div>
+      <div class="bar"><i id="sBar"></i></div>
+    </div>
+
+    <div class="card" style="padding:14px">
+      <button class="btn block" id="startCam" type="button" style="margin-top:0">Start camera</button>
+      <div class="viewer" id="viewer" hidden>
+        <video id="video" muted playsinline></video>
+        <div class="frame" id="frame" hidden></div>
+        <div class="msg" id="camMsg"><span><span class="spinner"></span> Starting camera…</span></div>
+      </div>
+      <div class="row" style="margin-top:10px;justify-content:center">
+        <button class="btn ghost sm" id="flip" type="button" hidden>Switch camera</button>
+        <button class="btn ghost sm" id="torch" type="button" hidden>Flashlight</button>
+      </div>
+
+      <div id="result" class="result idle" role="status" aria-live="assertive">Point the camera at a ticket QR code</div>
+
+      <form id="manual">
+        <label for="code">USB scanner, or type the Ticket ID</label>
+        <div class="row" style="flex-wrap:nowrap">
+          <input id="code" class="mono" placeholder="TKT-XXXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="btn">Check in</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="padding:14px">
+      <h3>Recent scans</h3>
+      <ul id="log" class="log"><li class="muted">Nothing scanned yet.</li></ul>
+    </div>
+  </section>
+</main>
+</body>
+</html>
